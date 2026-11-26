@@ -92,6 +92,37 @@ def profilesave():
             return "reg complted successfully"
     else:
             return "something went wrong!!"
+
+
+@app.route("/logincheck", methods=["GET","POST"])
+def logincheck():
+     if request.method=="POST":
+        un=request.form["email"]
+        ps=request.form["password"]
+
+        con=sq.connect("flask.db")
+        cur=con.cursor()
+        cur.execute("select * from registers where email=? and password=?",[un,ps])
+        data=cur.fetchall() 
+
+        if data:
+            return redirect(url_for("dashboard"))
+        else: 
+            return redirect(url_for("login"))
+
+     else:
+        return "invalid"
+
+
+@app.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
+
+@app.route("/logout")
+def logout():
+    return redirect(url_for("login"))
+     
+
     
 if __name__ == "__main__":
     app.run(debug=True,port=1000)
